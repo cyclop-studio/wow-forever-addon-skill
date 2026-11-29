@@ -31,14 +31,25 @@ https://github.com/Gethe/wow-ui-source/tree/forever. Prefer the `C_`
 namespaces. If your client takes MCP servers, the same lookup is one tool call:
 `https://wowaddons.gg/mcp` (Streamable HTTP, no account), tools `forever_api`,
 `forever_api_search` and `addon_guide`. Claude Code:
-`claude mcp add --transport http wowaddons https://wowaddons.gg/mcp`. Some values can be secret (positions in instances, some fights):
-guard them before any arithmetic.
+`claude mcp add --transport http wowaddons https://wowaddons.gg/mcp`. Some values can be secret (in instances, fights, chat and auras): guard them with `issecretvalue()` before any arithmetic, comparison, `string.format`, table indexing or `Ambiguate`.
 
 ```lua
 local function open(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) end
 ```
 
 Nothing protected in combat: check `InCombatLockdown()` before you change a secure frame.
+
+### Forever 16001 traps (what trips every AI)
+
+Every one of these has already bitten real Forever addons:
+
+- **Never hide a removed or deprecated API behind `if OldFunc then`**: write the Forever replacement first (`C_Item.GetItemInfo`, `C_Item.GetItemIconByID`, `C_SpecializationInfo.GetSpecializationInfo`, `GetNumUnspentTalents` / `C_ClassTalents.HasUnspentTalentPoints`, `C_Minimap.GetViewRadius`, `C_InstanceEncounter.IsEncounterInProgress`, `ChatFrameUtil.AddMessageEventFilter`, `RaidWarningUtil.AddMessage`), and **check its signature first**: `RaidWarningUtil.AddMessage(text, color, displayTime)` drops the frame argument that `RaidNotice_AddMessage` took, and `C_SpecializationInfo.IsSpecSelectionEnabled(classID)` requires `classID` (`select(3, UnitClass("player"))`).
+- **WorldMapFrame pin and overlay frame levels**: Blizzard's `MapCanvasPinFrameLevelsManagerMixin` starts at `2000` (`PIN_FRAME_LEVEL_MAP_EXPLORATION` is ~`2002`). Setting `canvas:GetFrameLevel() + 500` or `+ 1000` buries pins behind zone maps. Query `WorldMapFrame:GetPinFrameLevelsManager():GetValidFrameLevel("PIN_FRAME_LEVEL_TOPMOST")` (or `PIN_FRAME_LEVEL_MAP_EXPLORATION + 200`, fallback `canvas:GetFrameLevel() + 3000`).
+- **Never read player state at file load**: `UnitFactionGroup("player")`, `UnitName("player")` and `UnitLevel("player")` can return `nil` on a cold login. Resolve them lazily in `PLAYER_LOGIN` / `PLAYER_ENTERING_WORLD` or inside callbacks.
+- **Secret values beyond positions**: `UnitName`, `UnitGUID`, `UnitClass`, `UnitLevel`, `UnitIsUnit`, `GetUnitSpeed`, `C_UnitAuras` fields, `CHAT_MSG_*` and `CHAT_MSG_ADDON` payloads can be secret in combat or instances. If an aura is secret, skip updating rather than flashing a false "buff missing" alert. Check `C_ChatInfo.InChatMessagingLockdown()` before `C_ChatInfo.SendChatMessage`.
+- **Combat lockdown beyond Show/Hide/SetAttribute**: `CheckInteractDistance` triggers Blizzard's blocked-action popup in combat even inside `pcall` (guard with `InCombatLockdown()`). Guard `OnDragStop` -> `StopMovingOrSizing()` with a `moving` flag plus `InCombatLockdown()` and stop any active drag in `PLAYER_REGEN_DISABLED`.
+- **Never silently change player CVars**: turning on `nameplateShowFriends` (even with alpha-0 nameplates) suppresses WoW's native 3D NPC names and `<roles>` up close. Any CVar write with visible or gameplay side effects must be off by default, opt-in, with a clear explanation of the trade-off and how to turn it off or on.
+- **Forever specifics**: character names are **First + Surname** with spaces (`"Ayk Kim"`, never assume single-word names); Keyring is `Enum.BagIndex.Keyring` (`-1`, while `-2` is `Characterbanktab`); `GetLootSourceInfo(slot)` returns alternating `guid, qty` pairs (pack `{ GetLootSourceInfo(slot) }` and step by 2); `C_TaxiMap.GetTaxiNodesForMap` reports undiscovered nodes as reachable on Forever (track real discovery at `TAXIMAP_OPENED` via `NumTaxiNodes()` / `TaxiNodeGetType`); refresh HUDs hidden on flights or vehicles on `PLAYER_CONTROL_GAINED` / `LOST` and `UNIT_ENTERED_VEHICLE` / `UNIT_EXITED_VEHICLE`.
 
 ## 2. Data: never invented
 
@@ -142,7 +153,8 @@ Core.lua
 Read the addon as a hostile reviewer, and fix what you find:
 
 - Wrong data: each number traced to its source? An estimate said as one?
-- Wrong game version: a Classic-only or removed function, a retail feature Forever lacks?
+- Wrong game version: a Classic-only or removed function (even guarded with `if`), a deprecated call without its Forever replacement first, or a wrong replacement signature?
+- Forever 16001 traps: WorldMap pins above `PIN_FRAME_LEVEL_MAP_EXPLORATION` (~2002)? `UnitFactionGroup("player")` resolved lazily? Secret values guarded in units, auras and chat? `InChatMessagingLockdown()` checked before sending chat? `CheckInteractDistance` and `OnDragStop` guarded against combat? Multi-word First+Surname player names preserved? No silent CVar writes (`nameplateShowFriends`, etc.) without opt-in and explanation?
 - Unclear text: would a player who never read the code understand each line, in each language?
 - Overlap: does a frame sit on top of the minimap, the quest tracker, the action
   bars or another popular addon's frame? Can the player move it and hide it?
