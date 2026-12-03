@@ -1,16 +1,18 @@
 ---
 name: wow-addon
-description: Create, check and publish a World of Warcraft Forever addon (Interface 16001, Lua 5.1) with the WowAddons command line, including step-by-step guides that run on GoblinGPS. Use when the user asks for a WoW Forever addon, a fix to one, a guide with an arrow, translations of an addon, or to publish an addon on wowaddons.gg.
+description: Create, check and publish a World of Warcraft Forever addon (Interface 16001, Lua 5.1), including step-by-step guides that run on GoblinGPS. Works with plain files and the read-only Forever API or MCP; the WowAddons CLI is optional. Use when the user asks for a WoW Forever addon, a fix to one, a guide with an arrow, translations of an addon, or to publish an addon on wowaddons.gg.
 ---
 
 # World of Warcraft Forever addon
 
-You make an addon with a player and put it on wowaddons.gg. The method is nine
-steps, in order. Do not skip one because the addon looks small.
+You make an addon with a player and, if they want, publish it on wowaddons.gg or
+anywhere else. The method is nine steps, in order. Do not skip one because the
+addon looks small.
 
-The `wowaddons` command line, how to install it, the AddOns folder and the
-account link are in https://wowaddons.gg/agents.md: read it first. Every verb
-takes `--json`.
+The full guide is in https://wowaddons.gg/agents.md: read it first. No download
+is required to build or publish an addon. **Never download or install the
+WowAddons app without the player's explicit permission.** If the player already
+has it or explicitly opts in, every `wowaddons` CLI verb takes `--json`.
 
 ## 1. Before any code
 
@@ -125,26 +127,19 @@ Core.lua
 ## 5. Checks, every change
 
 1. `luac -p` on every Lua file (`luac5.1 -p` on some systems): syntax.
-2. `wowaddons check --json`: every TOC against the game, and every function, `C_`
-   function and event the Lua uses against what Forever has. Fix each item of `problems`:
-   a missing name comes with the `C_` call to write instead and its page (read it, the
-   returns often differ). The `!` lines too: a deprecated call (with what to write
-   instead), a needless global and an `OnUpdate` that works every frame without
-   reading its elapsed time are what addon forums remove (r/wowaddons audits for them).
-3. `wowaddons try <Name> --json`: the addon run once outside the game, in a real Lua
-   5.1 against a stand-in of Forever (its files in order, the addons it needs first,
-   `ADDON_LOADED`, `PLAYER_LOGIN`, ten seconds of timers and `OnUpdate`, each slash
-   command typed bare). Each of `errors` has `file`, `line`, `message`, `when`, `stack`
-   and `sure` (the game would say the same; false: the stand-in may be what differs,
-   read the line first). `printed` is what the chat would show. For logic that depends
-   on the game's state (no data, half way, done, each faction), add your own stand-ins
-   of the functions it calls in a Lua 5.1 mock.
-
-4. In the game: run `wowaddons errors --json` once before the player starts the
-   game (it installs a small witness addon that notes Lua errors). A new addon
-   folder loads only when the game starts: ask for a full restart. After that,
-   changed files need only `/reload`. After each `/reload`,
-   `wowaddons errors <Name> --json` gives the errors the game saved; check
+2. If the player uses the optional `wowaddons` CLI, run `wowaddons check --json`
+   (every TOC against the game, and every function, `C_` function and event the
+   Lua uses against what Forever has) and `wowaddons try <Name> --json` (runs the
+   addon in Lua 5.1 against a stand-in of Forever). Without the CLI, verify every
+   call against https://wowaddons.gg/forever-api or the read-only MCP server
+   (`https://wowaddons.gg/mcp`), and check for deprecated calls, needless globals
+   and unthrottled `OnUpdate` handlers (r/wowaddons audits for them).
+3. In the game: a new addon folder loads only when the game starts, so ask for a
+   full restart; after that, changed files need only `/reload`. Without the CLI,
+   ask the player to run `/console scriptErrors 1` and share any error. If the
+   player opted into the `wowaddons` CLI, `wowaddons errors --json` (once before
+   starting the game, with their permission) and `wowaddons errors <Name> --json`
+   after each `/reload` read the errors saved by the game; check
    `saved_seconds_ago` matches the reload just made. Go on until it is empty and
    the player says it works.
 
@@ -162,12 +157,18 @@ Read the addon as a hostile reviewer, and fix what you find:
 ## 7. Screenshot
 
 A real in-game capture of the addon working: the player presses Print Screen
-(or `/run Screenshot()`), then `wowaddons shot <Name> --json` copies the newest
-capture into `<Name>/screenshots/` (the first file, `01.png`, is the cover).
-Check `seconds_ago`. Never a mockup, never an edited image: the product as it is.
+(or `/run Screenshot()`), and places the capture in `<Name>/screenshots/`
+(or, if using the optional CLI, `wowaddons shot <Name> --json` copies the newest
+capture there; the first file, `01.png`, is the cover; check `seconds_ago`).
+Never a mockup, never an edited image: the product as it is.
 Tell the player their chat and character name may show.
 
 ## 8. Publish
+
+In the browser (no app needed): open https://wowaddons.gg/publish, sign in, and
+choose the `AddOns/<Name>` folder.
+
+Or, if the player uses the optional `wowaddons` CLI:
 
 1. `wowaddons whoami --json`; if `not_linked`, link the app to the player's
    account first (`wowaddons link start --json`, then `wowaddons link wait`, as agents.md says).
