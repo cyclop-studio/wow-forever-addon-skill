@@ -6,9 +6,9 @@ tab per guide, and one arrow for the guide the player follows (the one clicked
 last, or the one that just moved on a step), with distance, time left and,
 across continents, the nearest zeppelin or boat. Alone it shows nothing.
 
-Find it with `wowaddons search GoblinGPS --json` and install it with
-`wowaddons install <its id> --json`; then its source is in
-`<AddOns>/GoblinGPS/GoblinGPS.lua`, the API in the comment at its top.
+Download GoblinGPS from https://wowaddons.gg (or, if the player uses the optional
+`wowaddons` CLI, `wowaddons search GoblinGPS --json` and `wowaddons install <its id> --json`);
+then its source is in `<AddOns>/GoblinGPS/GoblinGPS.lua`, the API in the comment at its top.
 
 ## The API
 
