@@ -16,6 +16,13 @@ has it or explicitly opts in, every `wowaddons` CLI verb takes `--json`.
 
 ## 1. Before any code
 
+Check it does not exist already: search with two or three words of what the
+player wants, `https://wowaddons.gg/api/search?q=WORDS&limit=10` (JSON: `addons`
+made on wowaddons.gg, `catalog` from CurseForge, GitHub and WoWInterface, all for
+Forever), or `wowaddons search WORDS --json` with the CLI. If one already does it,
+show it and ask: install that one, or make their own anyway. Go on only if they
+want their own.
+
 Write three lines and keep them in front of you:
 
 - What the addon does for the player, in one sentence.
