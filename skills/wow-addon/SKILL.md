@@ -33,7 +33,10 @@ Forever is not Classic. Its client is the modern one: `## Interface: 16001`,
 Lua 5.1, a retail-style API (`C_Map`, `C_QuestLog`, `C_Item`, `GetPlayerFacing`).
 Before you call a function or register an event, read its page:
 https://wowaddons.gg/forever-api/C_Spell.md (any namespace or name) has every
-argument and return as Blizzard documents Forever, and
+argument, return and referenced enum as Blizzard documents Forever,
+https://wowaddons.gg/forever-api/removed.md lists every removed legacy global
+with its replacement, https://wowaddons.gg/forever-api.json and
+https://wowaddons.gg/forever-api.d.lua provide full JSON and LuaCATS exports, and
 https://wowaddons.gg/forever-api?q=NAME says whether a name is in the game,
 deprecated (with what to write instead) or absent. Blizzard's source is
 https://github.com/Gethe/wow-ui-source/tree/forever. Prefer the `C_`
