@@ -17,10 +17,17 @@ Then tell your AI one sentence: "Make me an addon that ...".
   downloading or installing the WowAddons desktop app without asking you first.
 - **Optional CLI:** if you already use WowAddons or choose to install it, the skill can also use
   `wowaddons check`, `wowaddons try`, `wowaddons errors` and `wowaddons publish`.
-- **The Forever API:** [wowaddons.gg/forever-api](https://wowaddons.gg/forever-api),
-  6,623 functions and 1,816 events, each as markdown for your AI.
+- **The Forever API (auto-synced per client build):**
+  [wowaddons.gg/forever-api](https://wowaddons.gg/forever-api) (612 systems, 6,624 functions,
+  1,816 events, 62 predicates), each as Markdown with referenced enum values inline, plus:
+  - [Removed legacy globals](https://wowaddons.gg/forever-api/removed.md) (68 exact replacements)
+  - [Versioned JSON export (schema v1)](https://wowaddons.gg/forever-api.json)
+  - [LuaCATS / LuaLS typed definitions](https://wowaddons.gg/forever-api.d.lua)
 - **MCP server (read-only, no account):**
   `claude mcp add --transport http wowaddons https://wowaddons.gg/mcp` (tools `forever_api`,
-  `forever_api_search`, `addon_guide`).
+  `forever_api_search`, `addon_guide`; discovery at `/.well-known/mcp.json`).
+- **Nightly community data pack:**
+  [wowaddons.gg/data](https://wowaddons.gg/data) (SQLite items, quests, NPCs, spells, Battle.net
+  OpenAPI schema, starter UI kit).
 
 Free, for creators and players. The copy served at wowaddons.gg/skills/wow-addon is the reference.
